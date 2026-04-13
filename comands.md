@@ -1,0 +1,2 @@
+docker compose -f compose.infrastructure.yaml -f compose.catalog.yaml -f compose.orders.yaml -f compose.payments.yaml -f compose.notifications.yaml up -d --build
+docker compose -f compose.infrastructure.yaml -f compose.catalog.yaml -f compose.orders.yaml -f compose.payments.yaml -f compose.notifications.yaml down

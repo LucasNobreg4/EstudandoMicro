@@ -1,0 +1,21 @@
+services:
+  orders-api:
+    build:
+      context: ..
+      dockerfile: Orders.Api/Dockerfile
+    container_name: orders-api
+    hostname: orders-api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__OrdersDb: Server=orders-db,1433;Database=OrdersDb;User Id=sa;Password=${MSSQL_SA_PASSWORD:-SenhaDbLivros01};TrustServerCertificate=True;Encrypt=False;
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: ${RABBITMQ_DEFAULT_USER:-guest}
+      RabbitMQ__Password: ${RABBITMQ_DEFAULT_PASS:-guest}
+      Redis__ConnectionString: redis:6379
+    ports:
+      - 5102:8080
+    restart: unless-stopped
+    networks:
+      - microservices-net

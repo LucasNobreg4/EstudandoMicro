@@ -1,0 +1,6 @@
+@Shared.Contracts_HostAddress = http://localhost:5198
+
+GET {{Shared.Contracts_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

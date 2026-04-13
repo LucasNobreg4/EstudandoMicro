@@ -1,0 +1,25 @@
+# Git and editor metadata
+.git
+.gitignore
+.vs/
+.vscode/
+.idea/
+
+# Build outputs
+**/bin/
+**/obj/
+out/
+
+# Local files and logs
+**/*.user
+**/*.suo
+**/*.rsuser
+**/*.log
+**/TestResults/
+
+# Frontend/package artifacts
+**/node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db

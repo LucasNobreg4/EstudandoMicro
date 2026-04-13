@@ -1,0 +1,17 @@
+services:
+  notifications-worker:
+    build:
+      context: ..
+      dockerfile: Notifications.Worker/Dockerfile
+    container_name: notifications-worker
+    hostname: notifications-worker
+    environment:
+      DOTNET_ENVIRONMENT: Development
+      RabbitMQ__HostName: rabbitmq
+      RabbitMQ__Port: 5672
+      RabbitMQ__UserName: ${RABBITMQ_DEFAULT_USER:-guest}
+      RabbitMQ__Password: ${RABBITMQ_DEFAULT_PASS:-guest}
+      Redis__ConnectionString: redis:6379
+    restart: unless-stopped
+    networks:
+      - microservices-net

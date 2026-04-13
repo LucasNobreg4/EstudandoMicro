@@ -1,0 +1,117 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    hostname: rabbitmq
+    ports:
+      - 5672:5672
+      - 15672:15672
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_DEFAULT_USER:-guest}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_DEFAULT_PASS:-guest}
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+    networks:
+      - microservices-net
+
+  redis:
+    image: redis:7.4-alpine
+    container_name: redis
+    hostname: redis
+    ports:
+      - 6379:6379
+    command: ["redis-server", "--appendonly", "yes"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+    networks:
+      - microservices-net
+
+  catalog-db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: catalog-db
+    hostname: catalog-db
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_PID: ${MSSQL_PID:-Evaluation}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-SenhaDbLivros01}
+    ports:
+      - 1201:1433
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    volumes:
+      - catalog_sql_data:/var/opt/mssql
+    restart: unless-stopped
+    networks:
+      - microservices-net
+
+  orders-db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: orders-db
+    hostname: orders-db
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_PID: ${MSSQL_PID:-Evaluation}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-SenhaDbLivros01}
+    ports:
+      - 1202:1433
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    volumes:
+      - orders_sql_data:/var/opt/mssql
+    restart: unless-stopped
+    networks:
+      - microservices-net
+
+  payments-db:
+    image: mcr.microsoft.com/mssql/server:2025-latest
+    container_name: payments-db
+    hostname: payments-db
+    environment:
+      ACCEPT_EULA: Y
+      MSSQL_PID: ${MSSQL_PID:-Evaluation}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-SenhaDbLivros01}
+    ports:
+      - 1203:1433
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -Q \"SELECT 1\" >/dev/null 2>&1 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+    volumes:
+      - payments_sql_data:/var/opt/mssql
+    restart: unless-stopped
+    networks:
+      - microservices-net
+
+networks:
+  microservices-net:
+    name: microservices-net
+    driver: bridge
+
+volumes:
+  rabbitmq_data:
+  redis_data:
+  catalog_sql_data:
+  orders_sql_data:
+  payments_sql_data:
